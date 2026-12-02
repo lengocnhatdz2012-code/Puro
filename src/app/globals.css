@@ -1,0 +1,367 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+/* ==========================================================================
+   Puro design tokens
+   Palettes are defined once per theme and mode below. Components only use the
+   semantic tokens (bg, surface, fg, line, accent…), never raw colours.
+   Selectors are attribute-based (not :root) so the theme previews in
+   Settings can scope a palette to a single element.
+   ========================================================================== */
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+
+  --font-sans: var(--font-ui);
+  --font-serif: var(--font-prose);
+  --font-mono: var(--font-code);
+
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --shadow-soft: var(--shadow);
+}
+
+:root {
+  --font-fallback: system-ui, "Segoe UI", sans-serif;
+  --font-ui: "Nunito Sans Variable", var(--font-fallback);
+  --font-prose: "Literata Variable", ui-serif, Georgia, "Times New Roman", serif;
+  --font-code: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --msg-gap: 2.25rem;
+  --prose-size: 1.0625rem;
+  --prose-leading: 1.75;
+}
+
+/* Scripts without a bundled font use the platform's own fonts, chosen per language
+   so that Han characters get the right regional glyph shapes. */
+:lang(ja) { --font-fallback: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", system-ui, sans-serif; }
+:lang(ko) { --font-fallback: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; }
+:lang(zh) { --font-fallback: "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif; }
+:lang(th) { --font-fallback: "Leelawadee UI", "Thonburi", "Noto Sans Thai", Tahoma, system-ui, sans-serif; }
+:lang(ja), :lang(ko), :lang(zh), :lang(th) { --font-prose: var(--font-ui); }
+
+[data-density="compact"] {
+  --msg-gap: 1.15rem;
+  --prose-size: 0.96875rem;
+  --prose-leading: 1.58;
+}
+
+/* ---- Mode-level tokens (shared by every theme) ------------------------- */
+
+[data-mode="light"] {
+  color-scheme: light;
+  --danger: #a8372a;
+  --danger-soft: #f6e2de;
+  --success: #356b45;
+  --shadow: 0 1px 2px rgb(40 30 20 / 0.06), 0 6px 18px -8px rgb(40 30 20 / 0.12);
+  --hl-keyword: #8b3a8f;
+  --hl-string: #2a6a40;
+  --hl-number: #9a4a18;
+  --hl-comment: #5d5a53;
+  --hl-function: #285c9f;
+  --hl-type: #85560a;
+  --hl-attr: #1d6671;
+}
+
+[data-mode="dark"] {
+  color-scheme: dark;
+  --danger: #f09b8c;
+  --danger-soft: #3b2420;
+  --success: #92cfa0;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 22px -10px rgb(0 0 0 / 0.55);
+  --hl-keyword: #d9a1e0;
+  --hl-string: #a8d8a3;
+  --hl-number: #f2b690;
+  --hl-comment: #a09d94;
+  --hl-function: #94bbf2;
+  --hl-type: #e8ca80;
+  --hl-attr: #84d2db;
+}
+
+/* Colours derived from the accent. Declared on [data-theme] so they re-evaluate
+   inside theme previews, which carry their own accent. */
+[data-theme] {
+  --accent-fg: #ffffff;
+  --accent-soft: color-mix(in oklab, var(--accent) 15%, var(--surface));
+  --accent-text: color-mix(in oklab, var(--accent) 72%, var(--fg));
+}
+@supports (color: oklch(from red l c h)) {
+  [data-theme] {
+    /* Dark text on light accents, white text on dark accents. */
+    --accent-fg: oklch(from var(--accent) clamp(0, (0.58 - l) * 100, 1) 0 0);
+  }
+}
+
+/* ---- Palettes ----------------------------------------------------------- */
+
+/* Vanilla: warm cream paper, clay accent */
+[data-theme="vanilla"][data-mode="light"] {
+  --bg: #f7f2e9; --surface: #fffdf8; --surface-2: #efe8db; --surface-3: #e6dccb; --line: #d9cfbb;
+  --fg: #2f2a24; --fg-muted: #645b4f; --fg-subtle: #857b6d; --accent: #a8573b;
+}
+[data-theme="vanilla"][data-mode="dark"] {
+  --bg: #1f1b17; --surface: #29241f; --surface-2: #181512; --surface-3: #352e27; --line: #433a31;
+  --fg: #ede6da; --fg-muted: #b3a899; --fg-subtle: #928777; --accent: #d98a6c;
+}
+
+/* Sage: quiet green */
+[data-theme="sage"][data-mode="light"] {
+  --bg: #f1f4ee; --surface: #fbfcf9; --surface-2: #e6ebe1; --surface-3: #dce3d5; --line: #cfd8c7;
+  --fg: #25302a; --fg-muted: #576559; --fg-subtle: #75837a; --accent: #4a7559;
+}
+[data-theme="sage"][data-mode="dark"] {
+  --bg: #1a201c; --surface: #232b26; --surface-2: #151a17; --surface-3: #2d3731; --line: #384439;
+  --fg: #e4ebe5; --fg-muted: #a8b6ac; --fg-subtle: #849388; --accent: #86b596;
+}
+
+/* Lavender: soft violet-grey */
+[data-theme="lavender"][data-mode="light"] {
+  --bg: #f4f1f8; --surface: #fdfbff; --surface-2: #ebe6f2; --surface-3: #e1daeb; --line: #d6cde3;
+  --fg: #2b2635; --fg-muted: #645c72; --fg-subtle: #80788f; --accent: #75589f;
+}
+[data-theme="lavender"][data-mode="dark"] {
+  --bg: #1d1a24; --surface: #27232f; --surface-2: #17141d; --surface-3: #322d3c; --line: #3e3849;
+  --fg: #e9e5f0; --fg-muted: #b2abc1; --fg-subtle: #8c849d; --accent: #b49be0;
+}
+
+/* Midnight: deep blue slate (its light mode is a pale "dawn") */
+[data-theme="midnight"][data-mode="light"] {
+  --bg: #eef1f6; --surface: #fafbfd; --surface-2: #e2e7f0; --surface-3: #d7deea; --line: #cbd3e2;
+  --fg: #1f2735; --fg-muted: #535e76; --fg-subtle: #727d94; --accent: #3a5fa5;
+}
+[data-theme="midnight"][data-mode="dark"] {
+  --bg: #121722; --surface: #1a2130; --surface-2: #0e121b; --surface-3: #232c3f; --line: #2d384e;
+  --fg: #e3e8f1; --fg-muted: #a3aec3; --fg-subtle: #7a869d; --accent: #7fa2e0;
+}
+
+/* Mocha: coffee and cream */
+[data-theme="mocha"][data-mode="light"] {
+  --bg: #f3ebe4; --surface: #fcf8f4; --surface-2: #e9ddd2; --surface-3: #dfd0c2; --line: #d3c1b1;
+  --fg: #33261e; --fg-muted: #645243; --fg-subtle: #8a7666; --accent: #86563a;
+}
+[data-theme="mocha"][data-mode="dark"] {
+  --bg: #1e1814; --surface: #2a221c; --surface-2: #17120f; --surface-3: #362c24; --line: #45392f;
+  --fg: #efe3d6; --fg-muted: #bcab9a; --fg-subtle: #968372; --accent: #cf9b73;
+}
+
+/* Sakura: blush pink */
+[data-theme="sakura"][data-mode="light"] {
+  --bg: #faf1f2; --surface: #fffafa; --surface-2: #f3e3e6; --surface-3: #ebd6da; --line: #e3cbd0;
+  --fg: #3a2a2f; --fg-muted: #6d535a; --fg-subtle: #94797f; --accent: #b0506a;
+}
+[data-theme="sakura"][data-mode="dark"] {
+  --bg: #221a1d; --surface: #2d2327; --surface-2: #1b1417; --surface-3: #392c31; --line: #483840;
+  --fg: #f1e4e7; --fg-muted: #c0acb2; --fg-subtle: #997f87; --accent: #e08ea6;
+}
+
+/* Mono: neutral greys */
+[data-theme="mono"][data-mode="light"] {
+  --bg: #f4f4f3; --surface: #fcfcfb; --surface-2: #eaeae8; --surface-3: #dfdfdc; --line: #d3d3d0;
+  --fg: #222222; --fg-muted: #5d5d5a; --fg-subtle: #7d7d7a; --accent: #3d3d3b;
+}
+[data-theme="mono"][data-mode="dark"] {
+  --bg: #181818; --surface: #212121; --surface-2: #121212; --surface-3: #2b2b2b; --line: #373737;
+  --fg: #ebebe9; --fg-muted: #acacaa; --fg-subtle: #878785; --accent: #d6d6d3;
+}
+
+/* Cloud: airy sky blue */
+[data-theme="cloud"][data-mode="light"] {
+  --bg: #f0f5f9; --surface: #fcfeff; --surface-2: #e3ecf3; --surface-3: #d8e4ed; --line: #cbd9e5;
+  --fg: #223040; --fg-muted: #4b5f73; --fg-subtle: #70869a; --accent: #33769f;
+}
+[data-theme="cloud"][data-mode="dark"] {
+  --bg: #18202a; --surface: #202a36; --surface-2: #131a22; --surface-3: #2a3644; --line: #354456;
+  --fg: #e3ebf3; --fg-muted: #a8b8c8; --fg-subtle: #7f92a5; --accent: #7cb5d9;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+/* Soft organic outline shared by the logo and assistant avatars. */
+.pebble {
+  border-radius: 58% 42% 53% 47% / 47% 55% 45% 53%;
+}
+
+dialog {
+  color: var(--fg);
+}
+dialog::backdrop {
+  background: color-mix(in oklab, var(--fg) 38%, transparent);
+  backdrop-filter: blur(2px);
+}
+dialog[open] {
+  animation: dialog-in 160ms ease-out;
+}
+dialog[open]::backdrop {
+  animation: fade-in 160ms ease-out;
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes breathe {
+  0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+.animate-rise { animation: rise 220ms ease-out both; }
+.thinking-dot { animation: breathe 1.3s infinite ease-in-out; }
+.thinking-dot:nth-child(2) { animation-delay: 0.16s; }
+.thinking-dot:nth-child(3) { animation-delay: 0.32s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Markdown (assistant replies)
+   ========================================================================== */
+
+.prose-puro {
+  font-family: var(--font-prose);
+  font-size: var(--prose-size);
+  line-height: var(--prose-leading);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.prose-puro > :first-child { margin-top: 0; }
+.prose-puro > :last-child { margin-bottom: 0; }
+.prose-puro p { margin: 0 0 0.9em; }
+.prose-puro h1, .prose-puro h2, .prose-puro h3, .prose-puro h4 {
+  font-family: var(--font-prose);
+  font-weight: 650;
+  line-height: 1.3;
+  margin: 1.5em 0 0.55em;
+  letter-spacing: -0.005em;
+}
+.prose-puro h1 { font-size: 1.4em; }
+.prose-puro h2 { font-size: 1.22em; }
+.prose-puro h3 { font-size: 1.08em; }
+.prose-puro h4 { font-size: 1em; color: var(--fg-muted); }
+.prose-puro ul, .prose-puro ol { margin: 0 0 0.9em; padding-inline-start: 1.4em; }
+.prose-puro ul { list-style: disc; }
+.prose-puro ol { list-style: decimal; }
+.prose-puro li { margin: 0.25em 0; padding-inline-start: 0.2em; }
+.prose-puro li::marker { color: var(--fg-subtle); }
+.prose-puro li > p { margin-bottom: 0.4em; }
+.prose-puro a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  text-underline-offset: 3px;
+}
+.prose-puro a:hover { text-decoration-color: currentColor; }
+.prose-puro strong { font-weight: 650; }
+.prose-puro blockquote {
+  margin: 0 0 0.9em;
+  padding: 0.1em 0 0.1em 1em;
+  border-inline-start: 3px solid color-mix(in oklab, var(--accent) 50%, var(--line));
+  color: var(--fg-muted);
+}
+.prose-puro hr { border: 0; border-top: 1px solid var(--line); margin: 1.6em 0; }
+.prose-puro :not(pre) > code {
+  font-family: var(--font-code);
+  font-size: 0.86em;
+  padding: 0.14em 0.4em;
+  border-radius: 6px;
+  background: var(--surface-3);
+  overflow-wrap: anywhere;
+}
+.prose-puro table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 0 0 1em;
+  font-family: var(--font-ui);
+  font-size: 0.9em;
+  line-height: 1.45;
+}
+.prose-puro th, .prose-puro td {
+  border: 1px solid var(--line);
+  padding: 0.45em 0.8em;
+  text-align: start;
+  vertical-align: top;
+}
+.prose-puro th { background: var(--surface-2); font-weight: 650; }
+.prose-puro .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2em 0; }
+
+/* Code blocks */
+.code-block pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  tab-size: 2;
+  overflow-wrap: normal;
+}
+.code-block code { font-family: inherit; background: none; padding: 0; white-space: pre; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-built_in, .hljs-doctag { color: var(--hl-keyword); }
+.hljs-string, .hljs-regexp, .hljs-addition { color: var(--hl-string); }
+.hljs-number, .hljs-symbol, .hljs-bullet { color: var(--hl-number); }
+.hljs-comment, .hljs-quote, .hljs-meta, .hljs-deletion { color: var(--hl-comment); font-style: italic; }
+.hljs-title, .hljs-function, .hljs-section { color: var(--hl-function); }
+.hljs-type, .hljs-class .hljs-title, .hljs-selector-class { color: var(--hl-type); }
+.hljs-attr, .hljs-attribute, .hljs-variable, .hljs-property, .hljs-name, .hljs-selector-id { color: var(--hl-attr); }
